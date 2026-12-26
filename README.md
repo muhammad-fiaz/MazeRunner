@@ -3,6 +3,12 @@
 MazeRunner is a modern terminal-based 2D retro-style arcade macro game written in standard C++23. You play as `@`, a runner trapped in an endless, shifting dark. Collect every light shard, outwit the hunters, grab the right moment to strike back, then descend into a harder maze. There is no final level: the run ends only when your lives run out.
 
 
+## Screenshot
+
+<img  alt="preview image" src="https://github.com/user-attachments/assets/9a7926dc-8d51-402e-b20e-0b6699cb7ce4" />
+
+
+
 ## Features
 
 - Endless procedural runs: a new braided maze every level, with scaling size and difficulty caps.
