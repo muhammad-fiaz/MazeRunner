@@ -57,10 +57,10 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         t.danger = 197;
         t.frightened = 51;
         t.returning = 245;
-        t.accent = 141;
+        t.accent = 231;
         t.text = 231;
-        t.dim = 250;
-        t.panel = 141;
+        t.dim = 245;
+        t.panel = 231;
         t.bg = 16;
         t.panelBg = 16;
         t.hudBg = 16;
@@ -96,10 +96,10 @@ Theme themeFor(ThemeKind kind, bool useColor) {
     t.danger = 196;
     t.frightened = 45;
     t.returning = 245;
-    t.accent = 214;
+    t.accent = 231;
     t.text = 231;
-    t.dim = 250;
-    t.panel = 214;
+    t.dim = 245;
+    t.panel = 231;
     t.bg = 16;
     t.panelBg = 16;
     t.hudBg = 16;
