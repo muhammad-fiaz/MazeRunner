@@ -62,8 +62,8 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         t.dim = 250;
         t.panel = 141;
         t.bg = 16;
-        t.panelBg = 233;
-        t.hudBg = 232;
+        t.panelBg = 16;
+        t.hudBg = 16;
         t.portal = 201;
         t.trap = 197;
         t.slime = 120;
@@ -101,8 +101,8 @@ Theme themeFor(ThemeKind kind, bool useColor) {
     t.dim = 250;
     t.panel = 214;
     t.bg = 16;
-    t.panelBg = 233;
-    t.hudBg = 232;
+    t.panelBg = 16;
+    t.hudBg = 16;
     t.portal = 141;
     t.trap = 196;
     t.slime = 118;
