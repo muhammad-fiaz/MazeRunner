@@ -452,23 +452,21 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
 
     // Level intro overlay.
     if (game_->phase() == GamePhase::Intro) {
-        int pw = std::min(60, w - 4);
-        int ph = 8;
+        int pw = std::min(64, w - 4);
+        int ph = std::min(10, h - 4);
+        if (pw < 30) pw = std::max(20, w - 2);
         int px = std::max(0, (w - pw) / 2);
         int py = std::max(0, (h - ph) / 2);
-        frame.fillRect(px, py, pw, ph, {theme.text, theme.panel});
+        frame.fillRect(px, py, pw, ph, {theme.text, theme.panelBg});
         frame.box(px, py, pw, ph, theme, settings_.unicode);
-        frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()), {theme.accent, theme.bg});
-        frame.centeredText(py + 2, levelEventName(game_->event()), {theme.danger, theme.bg});
-        int lineY = py + 3;
-        int nextY = lineY;
-        drawWrapped(frame, px + 2, lineY, pw - 4,
-                    "Collect every shard (.). Grab flares (*) to banish hunters.", {theme.text, theme.bg},
+        frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()), {theme.accent, theme.panelBg, true, false, false});
+        frame.centeredText(py + 2, levelEventName(game_->event()), {theme.danger, theme.panelBg, true, false, false});
+        int nextY = py + 4;
+        drawWrapped(frame, px + 3, py + 4, pw - 6,
+                    "Collect every shard (.). Grab flares (*) to banish hunters.", {theme.text, theme.panelBg},
                     nextY);
-        drawWrapped(frame, px + 2, nextY, pw - 4, "Watch for new hunters entering the maze...",
-                    {theme.dim, theme.bg}, nextY);
         std::string shardLine = "Shards left: " + std::to_string(game_->shardsRemaining());
-        frame.text(px + 2, std::min(py + ph - 2, nextY), shardLine, {theme.shard, theme.bg});
+        frame.text(px + 3, std::min(py + ph - 2, nextY + 1), shardLine, {theme.shard, theme.panelBg});
     }
 }
 

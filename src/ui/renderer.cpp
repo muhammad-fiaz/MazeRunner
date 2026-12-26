@@ -47,8 +47,8 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         return t;
     }
     if (kind == ThemeKind::Spectre) {
-        t.wall = 69;
-        t.wallAlt = 63;
+        t.wall = 231;
+        t.wallAlt = 250;
         t.floor = 245;
         t.player = 231;
         t.shard = 123;
@@ -67,7 +67,7 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         t.portal = 201;
         t.trap = 197;
         t.slime = 120;
-        t.barrier = 135;
+        t.barrier = 231;
         t.enemyHunter = 197;
         t.enemyAmbusher = 213;
         t.enemyStalker = 147;
@@ -86,8 +86,8 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         return t;
     }
     // Ember (default): warm retro arcade palette on black.
-    t.wall = 208;
-    t.wallAlt = 166;
+    t.wall = 231;
+    t.wallAlt = 250;
     t.floor = 245;
     t.player = 231;
     t.shard = 229;
@@ -106,7 +106,7 @@ Theme themeFor(ThemeKind kind, bool useColor) {
     t.portal = 141;
     t.trap = 196;
     t.slime = 118;
-    t.barrier = 208;
+    t.barrier = 231;
     t.enemyHunter = 196;
     t.enemyAmbusher = 201;
     t.enemyStalker = 141;
