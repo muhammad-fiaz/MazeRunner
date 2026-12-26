@@ -157,12 +157,12 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
 
     int mazeW = w - 2;
     int mazeH = h - 6;
-    if (mazeW < 10) mazeW = 10;
+    if (mazeW < 20) mazeW = 20;
     if (mazeH < 5) mazeH = 5;
-    int viewW = std::min(mazeW, maze.width);
+    int viewW = std::min(mazeW / 2, maze.width);
     int viewH = std::min(mazeH, maze.height);
 
-    int originX = std::max(0, (w - viewW) / 2);
+    int originX = std::max(0, (w - viewW * 2) / 2);
     int totalH = viewH + 5;
     int originY = std::max(1, (h - totalH) / 2);
 
@@ -208,7 +208,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
     for (int vy = 0; vy < viewH; ++vy) {
         for (int vx = 0; vx < viewW; ++vx) {
             Vec2i cell{camX + vx, camY + vy};
-            int sx = mazeX + vx;
+            int sx = mazeX + vx * 2;
             int sy = mazeY + vy;
             Tile tile = maze.at(cell);
             bool dark = isDark(cell);
@@ -221,6 +221,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                                               settings_.unicode);
                 int fg = dark ? theme.floor : theme.wall;
                 frame.set(sx, sy, glyph, {fg, theme.bg});
+                frame.set(sx + 1, sy, glyph, {fg, theme.bg});
                 continue;
             }
             std::string glyph = " ";
@@ -239,11 +240,12 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
             if (game_->hasShard(cell) && !dark) glyph = ".", fg = theme.shard;
             if (game_->mapRevealActive() && game_->hasShard(cell)) glyph = ".", fg = theme.shard;
             frame.set(sx, sy, glyph, {fg, theme.bg});
+            frame.set(sx + 1, sy, " ", {fg, theme.bg});
         }
     }
 
     auto screenPos = [&](Vec2i cell, int& sx, int& sy) {
-        sx = mazeX + (cell.x - camX);
+        sx = mazeX + (cell.x - camX) * 2;
         sy = mazeY + (cell.y - camY);
         return cell.x >= camX && cell.x < camX + viewW && cell.y >= camY &&
                cell.y < camY + viewH;
@@ -268,7 +270,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         for (int vx = 0; vx < viewW; ++vx) {
             Vec2i cell{camX + vx, camY + vy};
             if (isDark(cell) && !mapReveal) continue;
-            int sx = mazeX + vx;
+            int sx = mazeX + vx * 2;
             int sy = mazeY + vy;
             if (game_->hasFlare(cell)) {
                 frame.set(sx, sy, "*", {theme.flare, theme.bg});
