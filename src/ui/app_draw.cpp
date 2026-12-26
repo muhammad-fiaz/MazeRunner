@@ -154,21 +154,16 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
     }
     const Maze& maze = game_->maze();
     const PlayerState& player = game_->player();
-    const bool wide = w >= 110 && h >= 32;
-    const bool compact = w < 90 || h < 28;
 
-    const int panelW = 28;
-    const int panelGap = 2;
-    int mazeW = wide ? (w - panelW - panelGap - 2) : (w - 2);
-    int mazeH = h - (wide ? 4 : (compact ? 5 : 6));
+    int mazeW = w - 2;
+    int mazeH = h - 6;
     if (mazeW < 10) mazeW = 10;
     if (mazeH < 5) mazeH = 5;
     int viewW = std::min(mazeW, maze.width);
     int viewH = std::min(mazeH, maze.height);
 
-    int totalW = wide ? (viewW + panelGap + panelW) : viewW;
-    int originX = std::max(0, (w - totalW) / 2);
-    int totalH = viewH + (wide ? 2 : (compact ? 4 : 5));
+    int originX = std::max(0, (w - viewW) / 2);
+    int totalH = viewH + 5;
     int originY = std::max(1, (h - totalH) / 2);
 
     // Title line (centered over the playfield).
@@ -396,25 +391,16 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         }
     }
 
-    if (wide) {
-        int hudX = originX + viewW + panelGap;
-        int hudY = originY;
-        int hudH = std::max(10, viewH);
-        drawHudPanel(frame, hudX, hudY, panelW, hudH, theme);
-        std::string hints = "WASD/Arrows move  Space dash  E decoy  F wall  P pause  Q quit";
-        frame.text(std::max(0, (w - displayWidth(hints)) / 2), std::min(h - 1, originY + viewH + 1),
-                   hints, {theme.dim, theme.bg});
-    } else {
-        // Bottom HUD lines.
-        int hudY = originY + viewH + 1;
+    {
+        // HUD lines below maze (no side container).
+        int hudY = std::min(h - 3, originY + viewH + 1);
         std::string livesText;
         for (int i = 0; i < game_->lives(); ++i) livesText += settings_.unicode ? "♥" : "H";
         std::string line1 = "Score " + std::to_string(game_->score()) + "  Lives " + livesText +
                             " (" + std::to_string(game_->lives()) + ")  Shards " +
                             std::to_string(game_->shardsRemaining()) + " left  Level " +
                             std::to_string(game_->level());
-        int l1x = std::max(0, (w - displayWidth(line1)) / 2);
-        frame.text(l1x, hudY, line1, {theme.text, theme.bg});
+        frame.text(std::max(0, (w - displayWidth(line1)) / 2), hudY, line1, {theme.text, theme.bg, true, false, false});
         double intensity = std::clamp(1.0 - nearest / 14.0, 0.0, 1.0);
         std::string line2 = "Heartbeat " + barText(intensity, 12, settings_.unicode) +
                             "  Dash " +
@@ -423,21 +409,15 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                             "  Decoy " +
                             barText(1.0 - player.decoyCooldown / 12.0, 6, settings_.unicode) +
                             "  Wall " + barText(1.0 - player.wallCooldown / 10.0, 6, settings_.unicode);
-        if (player.shieldCharges > 0) {
-            line2 += "  Shield x" + std::to_string(player.shieldCharges);
-        }
+        if (player.shieldCharges > 0) line2 += "  Shield x" + std::to_string(player.shieldCharges);
         if (player.speedTimer > 0) line2 += "  SPEED";
         if (player.magnetTimer > 0) line2 += "  MAGNET";
         if (player.mapTimer > 0) line2 += "  MAP";
         if (game_->frozen()) line2 += "  FROZEN!";
-        frame.text(std::max(0, (w - displayWidth(line2)) / 2), hudY + 1, line2, {theme.text, theme.bg});
+        frame.text(std::max(0, (w - displayWidth(line2)) / 2), std::min(h - 2, hudY + 1), line2, {theme.text, theme.bg});
         std::string hints = "WASD/Arrows move  Space dash  E decoy  F wall  P pause  Q quit";
         std::string feedLine = hudFeed_.empty() ? hints : hudFeed_.back();
-        frame.text(std::max(0, (w - displayWidth(feedLine)) / 2), hudY + 2, feedLine, {theme.dim, theme.bg});
-        if (!compact && hudFeed_.size() > 1) {
-            std::string prev = hudFeed_[hudFeed_.size() - 2];
-            frame.text(std::max(0, (w - displayWidth(prev)) / 2), hudY + 3, prev, {theme.dim, theme.bg});
-        }
+        frame.text(std::max(0, (w - displayWidth(feedLine)) / 2), std::min(h - 1, hudY + 2), feedLine, {theme.dim, theme.bg});
     }
 
     // Bell when a hunter is very close (throttled by blink phase).
