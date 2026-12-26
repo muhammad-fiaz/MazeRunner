@@ -179,7 +179,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                            std::to_string(game_->shardsRemaining());
         std::string line = title + "  " + info;
         int titleX = std::max(0, (w - displayWidth(line)) / 2);
-        frame.text(titleX, std::max(0, originY - 1), title, {theme.accent, theme.bg, true, false});
+        frame.text(titleX, std::max(0, originY - 1), title, {theme.accent, theme.bg, true, false, true});
         frame.text(titleX + displayWidth(title) + 2, std::max(0, originY - 1), info, {theme.text, theme.bg});
         std::string ev = levelEventName(game_->event());
         if (game_->event() != LevelEvent::None) {
@@ -475,19 +475,21 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
 void App::drawHudPanel(FrameBuffer& frame, int x, int y, int w, int h, const Theme& theme) {
     if (!game_) return;
     const PlayerState& player = game_->player();
+    frame.fillRect(x, y, w, h, {theme.text, theme.hudBg});
     frame.box(x, y, w, h, theme, settings_.unicode);
-    CellStyle label{theme.dim, theme.bg};
-    CellStyle value{theme.text, theme.bg};
+    CellStyle label{theme.dim, theme.hudBg};
+    CellStyle value{theme.text, theme.hudBg};
     int cy = y + 1;
     auto row = [&](const std::string& name, const std::string& val, CellStyle vstyle) {
         if (cy >= y + h - 1) return;
+        vstyle.bg = theme.hudBg;
         frame.text(x + 2, cy, name, label);
         frame.text(x + w - 2 - displayWidth(val), cy, val, vstyle);
         ++cy;
     };
     auto heading = [&](const std::string& text) {
         if (cy >= y + h - 1) return;
-        frame.text(x + 2, cy, text, {theme.accent, theme.bg});
+        frame.text(x + 2, cy, text, {theme.accent, theme.hudBg, true, false, true});
         ++cy;
     };
     heading("RUN");
@@ -614,17 +616,18 @@ void App::drawCenterPanel(FrameBuffer& frame, int w, int h, const Theme& theme, 
 
 void App::drawMenuList(FrameBuffer& frame, int x, int y, const std::vector<std::string>& items,
                        int sel, const Theme& theme) {
+    int maxW = 0;
+    for (const auto& item : items) maxW = std::max(maxW, displayWidth(item) + 4);
     int cy = y;
     for (std::size_t i = 0; i < items.size(); ++i) {
         bool selected = static_cast<int>(i) == sel;
         std::string line = selected ? "> " + items[i] : "  " + items[i];
-        CellStyle style = selected ? CellStyle{theme.player, theme.panel}
-                                   : CellStyle{theme.text, theme.bg};
         if (selected) {
-            frame.fillRect(x, cy, displayWidth(line) + 2, 1, {theme.text, theme.accent});
-            style = {theme.panel, theme.accent};
+            frame.fillRect(x, cy, maxW + 2, 1, {theme.bg, theme.accent});
+            frame.text(x, cy, line, {theme.bg, theme.accent, true, false, false});
+        } else {
+            frame.text(x, cy, line, {theme.text, theme.bg, false, false, false});
         }
-        frame.text(x, cy, line, style);
         ++cy;
     }
 }
@@ -632,7 +635,7 @@ void App::drawMenuList(FrameBuffer& frame, int x, int y, const std::vector<std::
 void App::drawMainMenu(FrameBuffer& frame, int w, int h, const Theme& theme) {
     int titleY = std::max(1, h / 2 - 11);
     frame.centeredText(titleY, settings_.unicode ? "███  MAZERUNNER  ███" : "== MAZERUNNER ==",
-                       {theme.accent, theme.bg});
+                       {theme.accent, theme.bg, true, false, true});
     frame.centeredText(titleY + 1, settings_.unicode ? "Collect the light. Outrun the dark."
                                                      : "Collect the light. Outrun the dark.",
                        {theme.dim, theme.bg});

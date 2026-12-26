@@ -248,6 +248,7 @@ std::string styleSequence(const CellStyle& style) {
     std::string out = "\033[0m";
     if (style.bold) out += "\033[1m";
     if (style.dim) out += "\033[2m";
+    if (style.underline) out += "\033[4m";
     if (style.fg >= 0) out += "\033[38;5;" + std::to_string(style.fg) + "m";
     if (style.bg >= 0) out += "\033[48;5;" + std::to_string(style.bg) + "m";
     return out;

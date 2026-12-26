@@ -15,6 +15,7 @@ struct CellStyle {
     int bg = -1;
     bool bold = false;
     bool dim = false;
+    bool underline = false;
     bool operator==(const CellStyle&) const = default;
 };
 
