@@ -49,7 +49,7 @@ TEST("run starts with intro then play") {
     Game game;
     game.startRun(42, Difficulty::Normal);
     CHECK(game.level() == 1);
-    CHECK(game.lives() == 3);
+    CHECK(game.lives() == 5);
     CHECK(game.phase() == GamePhase::Intro);
     stepGame(game, 120);
     CHECK(game.phase() == GamePhase::Playing);

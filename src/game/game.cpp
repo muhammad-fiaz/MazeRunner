@@ -107,7 +107,7 @@ void Game::startRun(std::uint64_t seed, Difficulty difficulty) {
     runSeed_ = seed;
     difficulty_ = difficulty;
     score_ = 0;
-    lives_ = 3;
+    lives_ = (difficulty == Difficulty::Hardcore) ? 3 : 5;
     level_ = 1;
     upgrades_ = Upgrades{};
     runStats_ = RunStats{};
@@ -249,16 +249,16 @@ void Game::placePlayerAtSpawn() {
 
 double Game::difficultySpeedMult() const {
     switch (difficulty_) {
-        case Difficulty::Relaxed: return 0.85;
-        case Difficulty::Normal: return 1.0;
-        case Difficulty::Hardcore: return 1.15;
+        case Difficulty::Relaxed: return 0.75;
+        case Difficulty::Normal: return 0.9;
+        case Difficulty::Hardcore: return 1.1;
     }
-    return 1.0;
+    return 0.9;
 }
 
 double Game::frightDuration() const {
-    double base = difficulty_ == Difficulty::Relaxed ? 8.0
-                  : difficulty_ == Difficulty::Hardcore ? 5.0 : 6.5;
+    double base = difficulty_ == Difficulty::Relaxed ? 10.0
+                  : difficulty_ == Difficulty::Hardcore ? 6.0 : 8.0;
     return base + upgrades_.frightDurationBonus;
 }
 
@@ -593,12 +593,12 @@ bool Game::update(double dt, const Actions& actions) {
     // Abilities.
     if (actions.dash && player_.dashCooldown <= 0.0 && player_.dashTimer <= 0.0) {
         player_.dashTimer = 0.35;
-        player_.dashCooldown = 4.0 * upgrades_.dashCooldownMult;
+        player_.dashCooldown = 3.0 * upgrades_.dashCooldownMult;
     }
     if (actions.decoy && player_.decoyCooldown <= 0.0) {
         decoyPos_ = player_.cell();
-        decoyTimer_ = 5.0 + upgrades_.decoyDurationBonus;
-        player_.decoyCooldown = 12.0;
+        decoyTimer_ = 6.0 + upgrades_.decoyDurationBonus;
+        player_.decoyCooldown = 10.0;
         addFeed("Decoy deployed!");
     }
     if (actions.wall && player_.wallCooldown <= 0.0) {
@@ -611,7 +611,7 @@ bool Game::update(double dt, const Actions& actions) {
         if (maze_.inBounds(behind) && maze_.traversable(behind) && behind != player_.cell() &&
             !occupied && !exists && !maze_.isPortal(behind)) {
             barriers_.push_back({behind, 4.0 + upgrades_.wallDurationBonus});
-            player_.wallCooldown = 10.0;
+            player_.wallCooldown = 8.0;
             addFeed("Temporary wall raised behind you!");
         } else {
             addFeed("No room for a wall here.");
