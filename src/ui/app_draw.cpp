@@ -95,16 +95,16 @@ void App::renderFrame() {
     if (w <= 0 || h <= 0) return;
     const Theme theme = themeFor(settings_.theme, settings_.color && !forceNoColor_);
     FrameBuffer frame(w, h);
-    frame.clear({theme.text, -1});
+    frame.clear({theme.text, theme.bg});
 
     if (w < 60 || h < 20) {
-        frame.centeredText(h / 2 - 1, "MAZERUNNER", {theme.accent, -1});
-        frame.centeredText(h / 2, "Terminal too small.", {theme.text, -1});
+        frame.centeredText(h / 2 - 1, "MAZERUNNER", {theme.accent, theme.bg});
+        frame.centeredText(h / 2, "Terminal too small.", {theme.text, theme.bg});
         frame.centeredText(h / 2 + 1, "Resize to at least 60x20 (now " + std::to_string(w) + "x" +
                                           std::to_string(h) + ").",
-                           {theme.dim, -1});
+                           {theme.dim, theme.bg});
         frame.centeredText(h / 2 + 2, "The game is paused while the window is too small.",
-                           {theme.dim, -1});
+                           {theme.dim, theme.bg});
         renderer_.render(frame);
         return;
     }
@@ -149,7 +149,7 @@ void App::renderFrame() {
 
 void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
     if (!game_) {
-        frame.centeredText(h / 2, "No run in progress.", {theme.text, -1});
+        frame.centeredText(h / 2, "No run in progress.", {theme.text, theme.bg});
         return;
     }
     const Maze& maze = game_->maze();
@@ -179,12 +179,12 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                            std::to_string(game_->shardsRemaining());
         std::string line = title + "  " + info;
         int titleX = std::max(0, (w - displayWidth(line)) / 2);
-        frame.text(titleX, std::max(0, originY - 1), title, {theme.accent, -1});
-        frame.text(titleX + displayWidth(title) + 2, std::max(0, originY - 1), info, {theme.text, -1});
+        frame.text(titleX, std::max(0, originY - 1), title, {theme.accent, theme.bg});
+        frame.text(titleX + displayWidth(title) + 2, std::max(0, originY - 1), info, {theme.text, theme.bg});
         std::string ev = levelEventName(game_->event());
         if (game_->event() != LevelEvent::None) {
             frame.text(std::max(0, w - displayWidth(ev) - 1), std::max(0, originY - 1), ev,
-                       {theme.danger, -1});
+                       {theme.danger, theme.bg});
         }
     }
 
@@ -225,7 +225,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                 std::string glyph = wallGlyph(up, down, left, right, settings_.wallStyle,
                                               settings_.unicode);
                 int fg = dark ? theme.floor : theme.wall;
-                frame.set(sx, sy, glyph, {fg, -1});
+                frame.set(sx, sy, glyph, {fg, theme.bg});
                 continue;
             }
             std::string glyph = " ";
@@ -243,7 +243,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
             // Shards / notes show through darkness only with map reveal.
             if (game_->hasShard(cell) && !dark) glyph = ".", fg = theme.shard;
             if (game_->mapRevealActive() && game_->hasShard(cell)) glyph = ".", fg = theme.shard;
-            frame.set(sx, sy, glyph, {fg, -1});
+            frame.set(sx, sy, glyph, {fg, theme.bg});
         }
     }
 
@@ -258,14 +258,14 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
     for (const auto& [cell, _t] : game_->slime()) {
         int sx = 0;
         int sy = 0;
-        if (screenPos(cell, sx, sy) && !isDark(cell)) frame.set(sx, sy, "~", {theme.slime, -1});
+        if (screenPos(cell, sx, sy) && !isDark(cell)) frame.set(sx, sy, "~", {theme.slime, theme.bg});
     }
     // Story notes.
     for (Vec2i cell : game_->notesRemaining()) {
         int sx = 0;
         int sy = 0;
         if (screenPos(cell, sx, sy) && !isDark(cell)) {
-            frame.set(sx, sy, "?", {theme.accent, -1});
+            frame.set(sx, sy, "?", {theme.accent, theme.bg});
         }
     }
     // Flares and items.
@@ -276,7 +276,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
             int sx = mazeX + vx;
             int sy = mazeY + vy;
             if (game_->hasFlare(cell)) {
-                frame.set(sx, sy, "*", {theme.flare, -1});
+                frame.set(sx, sy, "*", {theme.flare, theme.bg});
                 continue;
             }
             auto itemIt = game_->items().find(cell);
@@ -291,7 +291,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                     case ItemKind::MapReveal: glyph = 'R'; fg = theme.itemMap; break;
                     case ItemKind::ExtraLife: glyph = 'L'; fg = theme.itemLife; break;
                 }
-                frame.set(sx, sy, std::string(1, glyph), {fg, -1});
+                frame.set(sx, sy, std::string(1, glyph), {fg, theme.bg});
             }
         }
     }
@@ -302,20 +302,20 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         Vec2i tp = game_->treasurePos();
         if (screenPos(tp, sx, sy) && (!isDark(tp) || mapReveal)) {
             bool blink = static_cast<int>(elapsed_ * 3) % 2 == 0;
-            frame.set(sx, sy, "$", {blink ? theme.treasure : theme.text, -1});
+            frame.set(sx, sy, "$", {blink ? theme.treasure : theme.text, theme.bg});
         }
     }
     // Temporary walls and lockdown doors.
     for (const auto& [cell, _t] : game_->barriers()) {
         int sx = 0;
         int sy = 0;
-        if (screenPos(cell, sx, sy)) frame.set(sx, sy, "=", {theme.barrier, -1});
+        if (screenPos(cell, sx, sy)) frame.set(sx, sy, "=", {theme.barrier, theme.bg});
     }
     for (Vec2i cell : lockdown) {
         int sx = 0;
         int sy = 0;
         if (screenPos(cell, sx, sy)) {
-            frame.set(sx, sy, settings_.unicode ? "█" : "#", {theme.danger, -1});
+            frame.set(sx, sy, settings_.unicode ? "█" : "#", {theme.danger, theme.bg});
         }
     }
     // Decoy.
@@ -340,7 +340,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                 int sx = 0;
                 int sy = 0;
                 if (!maze.inBounds(n) || !maze.traversable(n)) break;
-                if (screenPos(n, sx, sy)) frame.set(sx, sy, "+", {theme.danger, -1});
+                if (screenPos(n, sx, sy)) frame.set(sx, sy, "+", {theme.danger, theme.bg});
             }
         }
     }
@@ -353,7 +353,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         int sy = 0;
         if (!screenPos(cell, sx, sy)) continue;
         if (e.kind == EnemyKind::Mimic && !e.revealed) {
-            frame.set(sx, sy, "$", {theme.enemyMimic, -1});
+            frame.set(sx, sy, "$", {theme.enemyMimic, theme.bg});
             continue;
         }
         if (!game_->enemyVisible(e)) continue;
@@ -377,7 +377,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
             bool blinkOff = player.invulnTimer > 0.0 &&
                             static_cast<int>(elapsed_ * 6) % 2 == 0;
             int fg = blinkOff ? theme.dim : theme.player;
-            frame.set(sx, sy, "@", {fg, -1});
+            frame.set(sx, sy, "@", {fg, theme.bg});
         }
     }
 
@@ -385,7 +385,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
     double nearest = game_->nearestEnemyDistance();
     if (settings_.flashes && nearest <= 2.5 &&
         static_cast<int>(elapsed_ * 3) % 2 == 0 && game_->phase() == GamePhase::Playing) {
-        CellStyle ds{theme.danger, -1};
+        CellStyle ds{theme.danger, theme.bg};
         for (int x = 0; x < w; ++x) {
             frame.set(x, 0, settings_.unicode ? "█" : "#", ds);
             frame.set(x, h - 1, settings_.unicode ? "█" : "#", ds);
@@ -403,7 +403,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         drawHudPanel(frame, hudX, hudY, panelW, hudH, theme);
         std::string hints = "WASD/Arrows move  Space dash  E decoy  F wall  P pause  Q quit";
         frame.text(std::max(0, (w - displayWidth(hints)) / 2), std::min(h - 1, originY + viewH + 1),
-                   hints, {theme.dim, -1});
+                   hints, {theme.dim, theme.bg});
     } else {
         // Bottom HUD lines.
         int hudY = originY + viewH + 1;
@@ -414,7 +414,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                             std::to_string(game_->shardsRemaining()) + " left  Level " +
                             std::to_string(game_->level());
         int l1x = std::max(0, (w - displayWidth(line1)) / 2);
-        frame.text(l1x, hudY, line1, {theme.text, -1});
+        frame.text(l1x, hudY, line1, {theme.text, theme.bg});
         double intensity = std::clamp(1.0 - nearest / 14.0, 0.0, 1.0);
         std::string line2 = "Heartbeat " + barText(intensity, 12, settings_.unicode) +
                             "  Dash " +
@@ -430,13 +430,13 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         if (player.magnetTimer > 0) line2 += "  MAGNET";
         if (player.mapTimer > 0) line2 += "  MAP";
         if (game_->frozen()) line2 += "  FROZEN!";
-        frame.text(std::max(0, (w - displayWidth(line2)) / 2), hudY + 1, line2, {theme.text, -1});
+        frame.text(std::max(0, (w - displayWidth(line2)) / 2), hudY + 1, line2, {theme.text, theme.bg});
         std::string hints = "WASD/Arrows move  Space dash  E decoy  F wall  P pause  Q quit";
         std::string feedLine = hudFeed_.empty() ? hints : hudFeed_.back();
-        frame.text(std::max(0, (w - displayWidth(feedLine)) / 2), hudY + 2, feedLine, {theme.dim, -1});
+        frame.text(std::max(0, (w - displayWidth(feedLine)) / 2), hudY + 2, feedLine, {theme.dim, theme.bg});
         if (!compact && hudFeed_.size() > 1) {
             std::string prev = hudFeed_[hudFeed_.size() - 2];
-            frame.text(std::max(0, (w - displayWidth(prev)) / 2), hudY + 3, prev, {theme.dim, -1});
+            frame.text(std::max(0, (w - displayWidth(prev)) / 2), hudY + 3, prev, {theme.dim, theme.bg});
         }
     }
 
@@ -458,17 +458,17 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
         int py = std::max(0, (h - ph) / 2);
         frame.fillRect(px, py, pw, ph, {theme.text, theme.panel});
         frame.box(px, py, pw, ph, theme, settings_.unicode);
-        frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()), {theme.accent, -1});
-        frame.centeredText(py + 2, levelEventName(game_->event()), {theme.danger, -1});
+        frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()), {theme.accent, theme.bg});
+        frame.centeredText(py + 2, levelEventName(game_->event()), {theme.danger, theme.bg});
         int lineY = py + 3;
         int nextY = lineY;
         drawWrapped(frame, px + 2, lineY, pw - 4,
-                    "Collect every shard (.). Grab flares (*) to banish hunters.", {theme.text, -1},
+                    "Collect every shard (.). Grab flares (*) to banish hunters.", {theme.text, theme.bg},
                     nextY);
         drawWrapped(frame, px + 2, nextY, pw - 4, "Watch for new hunters entering the maze...",
-                    {theme.dim, -1}, nextY);
+                    {theme.dim, theme.bg}, nextY);
         std::string shardLine = "Shards left: " + std::to_string(game_->shardsRemaining());
-        frame.text(px + 2, std::min(py + ph - 2, nextY), shardLine, {theme.shard, -1});
+        frame.text(px + 2, std::min(py + ph - 2, nextY), shardLine, {theme.shard, theme.bg});
     }
 }
 
@@ -476,8 +476,8 @@ void App::drawHudPanel(FrameBuffer& frame, int x, int y, int w, int h, const The
     if (!game_) return;
     const PlayerState& player = game_->player();
     frame.box(x, y, w, h, theme, settings_.unicode);
-    CellStyle label{theme.dim, -1};
-    CellStyle value{theme.text, -1};
+    CellStyle label{theme.dim, theme.bg};
+    CellStyle value{theme.text, theme.bg};
     int cy = y + 1;
     auto row = [&](const std::string& name, const std::string& val, CellStyle vstyle) {
         if (cy >= y + h - 1) return;
@@ -487,7 +487,7 @@ void App::drawHudPanel(FrameBuffer& frame, int x, int y, int w, int h, const The
     };
     auto heading = [&](const std::string& text) {
         if (cy >= y + h - 1) return;
-        frame.text(x + 2, cy, text, {theme.accent, -1});
+        frame.text(x + 2, cy, text, {theme.accent, theme.bg});
         ++cy;
     };
     heading("RUN");
@@ -496,55 +496,55 @@ void App::drawHudPanel(FrameBuffer& frame, int x, int y, int w, int h, const The
     {
         std::string livesText;
         for (int i = 0; i < game_->lives(); ++i) livesText += settings_.unicode ? "♥" : "H";
-        row("Lives", livesText + " " + std::to_string(game_->lives()), {theme.danger, -1});
+        row("Lives", livesText + " " + std::to_string(game_->lives()), {theme.danger, theme.bg});
     }
-    row("Shards", std::to_string(game_->shardsRemaining()) + " left", {theme.shard, -1});
-    row("Event", levelEventName(game_->event()), {theme.danger, -1});
+    row("Shards", std::to_string(game_->shardsRemaining()) + " left", {theme.shard, theme.bg});
+    row("Event", levelEventName(game_->event()), {theme.danger, theme.bg});
     ++cy;
     heading("HEARTBEAT");
     double nearest = game_->nearestEnemyDistance();
     double intensity = std::clamp(1.0 - nearest / 14.0, 0.0, 1.0);
     {
         std::string bpm = std::to_string(static_cast<int>(55 + intensity * 95));
-        row("Pulse", barText(intensity, 10, settings_.unicode), {theme.danger, -1});
+        row("Pulse", barText(intensity, 10, settings_.unicode), {theme.danger, theme.bg});
         row("BPM", bpm, value);
     }
     ++cy;
     heading("ABILITIES");
     row("Dash", barText(1.0 - player.dashCooldown / (4.0 * game_->upgrades().dashCooldownMult), 8,
                         settings_.unicode),
-        {theme.accent, -1});
-    row("Decoy", barText(1.0 - player.decoyCooldown / 12.0, 8, settings_.unicode), {theme.accent, -1});
-    row("Wall", barText(1.0 - player.wallCooldown / 10.0, 8, settings_.unicode), {theme.accent, -1});
+        {theme.accent, theme.bg});
+    row("Decoy", barText(1.0 - player.decoyCooldown / 12.0, 8, settings_.unicode), {theme.accent, theme.bg});
+    row("Wall", barText(1.0 - player.wallCooldown / 10.0, 8, settings_.unicode), {theme.accent, theme.bg});
     ++cy;
     heading("STATUS");
     bool anyStatus = false;
     if (player.shieldCharges > 0) {
-        row("Shield", "x" + std::to_string(player.shieldCharges), {theme.itemShield, -1});
+        row("Shield", "x" + std::to_string(player.shieldCharges), {theme.itemShield, theme.bg});
         anyStatus = true;
     }
     if (player.speedTimer > 0) {
-        row("Speed", secondsText(player.speedTimer), {theme.itemSpeed, -1});
+        row("Speed", secondsText(player.speedTimer), {theme.itemSpeed, theme.bg});
         anyStatus = true;
     }
     if (player.magnetTimer > 0) {
-        row("Magnet", secondsText(player.magnetTimer), {theme.itemMagnet, -1});
+        row("Magnet", secondsText(player.magnetTimer), {theme.itemMagnet, theme.bg});
         anyStatus = true;
     }
     if (player.mapTimer > 0) {
-        row("Map", secondsText(player.mapTimer), {theme.itemMap, -1});
+        row("Map", secondsText(player.mapTimer), {theme.itemMap, theme.bg});
         anyStatus = true;
     }
     if (game_->frozen()) {
-        row("Freeze", secondsText(game_->freezeTimer()), {theme.itemFreeze, -1});
+        row("Freeze", secondsText(game_->freezeTimer()), {theme.itemFreeze, theme.bg});
         anyStatus = true;
     }
     if (player.slowTimer > 0) {
-        row("Slowed", secondsText(player.slowTimer), {theme.danger, -1});
+        row("Slowed", secondsText(player.slowTimer), {theme.danger, theme.bg});
         anyStatus = true;
     }
     if (player.dashTimer > 0) {
-        row("Dashing", "!", {theme.accent, -1});
+        row("Dashing", "!", {theme.accent, theme.bg});
         anyStatus = true;
     }
     if (!anyStatus) row("Effects", "none", label);
@@ -554,7 +554,7 @@ void App::drawHudPanel(FrameBuffer& frame, int x, int y, int w, int h, const The
     for (const std::string& msg : hudFeed_) {
         if (cy >= y + h - 1) break;
         int nextY = cy;
-        drawWrapped(frame, x + 2, cy, w - 4, msg, {theme.dim, -1}, nextY);
+        drawWrapped(frame, x + 2, cy, w - 4, msg, {theme.dim, theme.bg}, nextY);
         cy = nextY;
     }
     // Minimap occupies the remaining panel space when there is room.
@@ -567,7 +567,7 @@ void App::drawHudPanel(FrameBuffer& frame, int x, int y, int w, int h, const The
 void App::drawMinimap(FrameBuffer& frame, int x, int y, int w, int h, const Theme& theme) {
     if (!game_ || w < 6 || h < 4) return;
     const Maze& maze = game_->maze();
-    frame.text(x, y, "MINIMAP", {theme.accent, -1});
+    frame.text(x, y, "MINIMAP", {theme.accent, theme.bg});
     int my = y + 1;
     // Sample every other cell so the map fits the panel.
     for (int cy = 0; cy < maze.height && my < y + h; cy += 2, ++my) {
@@ -582,7 +582,7 @@ void App::drawMinimap(FrameBuffer& frame, int x, int y, int w, int h, const Them
                 glyph = ".";
                 fg = theme.shard;
             }
-            frame.set(x + cx / 2, my, glyph, {fg, -1});
+            frame.set(x + cx / 2, my, glyph, {fg, theme.bg});
         }
     }
     int px = x + game_->player().cell().x / 2;
@@ -590,14 +590,14 @@ void App::drawMinimap(FrameBuffer& frame, int x, int y, int w, int h, const Them
     (void)py;
     if (px >= x && px < x + w) {
         int rowY = y + 1 + game_->player().cell().y / 2;
-        if (rowY < y + h) frame.set(px, rowY, "@", {theme.player, -1});
+        if (rowY < y + h) frame.set(px, rowY, "@", {theme.player, theme.bg});
     }
     for (const Enemy& e : game_->enemies()) {
         if (!e.active || !game_->enemyVisible(e)) continue;
         int ex = x + e.cell().x / 2;
         int ey = y + 1 + e.cell().y / 2;
         if (ex >= x && ex < x + w && ey < y + h) {
-            frame.set(ex, ey, std::string(1, enemyGlyph(e.kind)), {enemyColor(e, theme), -1});
+            frame.set(ex, ey, std::string(1, enemyGlyph(e.kind)), {enemyColor(e, theme), theme.bg});
         }
     }
 }
@@ -608,7 +608,7 @@ void App::drawCenterPanel(FrameBuffer& frame, int w, int h, const Theme& theme, 
     panelH = std::max(6, std::min(panelH, h - 2));
     int px = std::max(0, (w - panelW) / 2);
     int py = std::max(0, (h - panelH) / 2);
-    frame.fillRect(px, py, panelW, panelH, {theme.text, theme.panel});
+    frame.fillRect(px, py, panelW, panelH, {theme.text, theme.panelBg});
     frame.box(px, py, panelW, panelH, theme, settings_.unicode);
 }
 
@@ -619,7 +619,7 @@ void App::drawMenuList(FrameBuffer& frame, int x, int y, const std::vector<std::
         bool selected = static_cast<int>(i) == sel;
         std::string line = selected ? "> " + items[i] : "  " + items[i];
         CellStyle style = selected ? CellStyle{theme.player, theme.panel}
-                                   : CellStyle{theme.text, -1};
+                                   : CellStyle{theme.text, theme.bg};
         if (selected) {
             frame.fillRect(x, cy, displayWidth(line) + 2, 1, {theme.text, theme.accent});
             style = {theme.panel, theme.accent};
@@ -632,13 +632,13 @@ void App::drawMenuList(FrameBuffer& frame, int x, int y, const std::vector<std::
 void App::drawMainMenu(FrameBuffer& frame, int w, int h, const Theme& theme) {
     int titleY = std::max(1, h / 2 - 11);
     frame.centeredText(titleY, settings_.unicode ? "███  MAZERUNNER  ███" : "== MAZERUNNER ==",
-                       {theme.accent, -1});
+                       {theme.accent, theme.bg});
     frame.centeredText(titleY + 1, settings_.unicode ? "Collect the light. Outrun the dark."
                                                      : "Collect the light. Outrun the dark.",
-                       {theme.dim, -1});
+                       {theme.dim, theme.bg});
     frame.centeredText(titleY + 2,
                        "v" + std::string(MAZERUNNER_VERSION) + "  by Muhammad Fiaz",
-                       {theme.text, -1});
+                       {theme.text, theme.bg});
     std::string continueLabel = hasContinueSave() ? "Continue" : "Continue (no save)";
     std::vector<std::string> items{
         "New Game",       continueLabel, "Daily Run",   "Enter Seed", "Settings",
@@ -648,9 +648,9 @@ void App::drawMainMenu(FrameBuffer& frame, int w, int h, const Theme& theme) {
     int menuX = (w - 34) / 2;
     drawMenuList(frame, menuX, titleY + 4, items, menuSel_, theme);
     frame.centeredText(h - 2, "Arrows/WASD + Enter. Deep runs grow harder - and so do you.",
-                       {theme.dim, -1});
+                       {theme.dim, theme.bg});
     if (toastTimer_ > 0.0) {
-        frame.centeredText(h - 4, toastText_, {theme.danger, -1});
+        frame.centeredText(h - 4, toastText_, {theme.danger, theme.bg});
     }
 }
 
@@ -660,7 +660,7 @@ void App::drawPaused(FrameBuffer& frame, int w, int h, const Theme& theme) {
     drawCenterPanel(frame, w, h, theme, pw, ph);
     int px = std::max(0, (w - pw) / 2);
     int py = std::max(0, (h - ph) / 2);
-    frame.centeredText(py + 1, "PAUSED", {theme.accent, -1});
+    frame.centeredText(py + 1, "PAUSED", {theme.accent, theme.bg});
     std::vector<std::string> items{"Resume", "Settings", "Restart Run", "Quit to Menu"};
     drawMenuList(frame, px + 4, py + 3, items, pauseSel_, theme);
 }
@@ -673,7 +673,7 @@ void App::drawLevelComplete(FrameBuffer& frame, int w, int h, const Theme& theme
     int px = std::max(0, (w - pw) / 2);
     int py = std::max(0, (h - ph) / 2);
     frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()) + " COMPLETE",
-                       {theme.accent, -1});
+                       {theme.accent, theme.bg});
     const LevelStats& s = game_->levelStats();
     std::vector<std::pair<std::string, std::string>> rows{
         {"Shards", std::to_string(s.shards) + "  (+" + std::to_string(s.scoreFromShards) + ")"},
@@ -687,17 +687,17 @@ void App::drawLevelComplete(FrameBuffer& frame, int w, int h, const Theme& theme
     int cy = py + 3;
     for (const auto& [k, v] : rows) {
         if (cy >= py + ph - 2) break;
-        frame.text(px + 4, cy, k, {theme.dim, -1});
+        frame.text(px + 4, cy, k, {theme.dim, theme.bg});
         int vx = px + pw - 4 - displayWidth(v);
-        frame.text(std::max(px + 4, vx), cy, v, {theme.text, -1});
+        frame.text(std::max(px + 4, vx), cy, v, {theme.text, theme.bg});
         ++cy;
     }
-    frame.centeredText(py + ph - 2, "Press ENTER to choose an upgrade", {theme.accent, -1});
+    frame.centeredText(py + ph - 2, "Press ENTER to choose an upgrade", {theme.accent, theme.bg});
 }
 
 void App::drawUpgrade(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "LEVEL CLEAR - CHOOSE 1 UPGRADE", {theme.accent, -1});
-    frame.centeredText(2, "Deeper mazes grow harder. Pick wisely.", {theme.dim, -1});
+    frame.centeredText(1, "LEVEL CLEAR - CHOOSE 1 UPGRADE", {theme.accent, theme.bg});
+    frame.centeredText(2, "Deeper mazes grow harder. Pick wisely.", {theme.dim, theme.bg});
     if (!game_) return;
     auto offers = game_->upgradeOffers();
     int pw = std::min(60, w - 4);
@@ -719,10 +719,10 @@ void App::drawUpgrade(FrameBuffer& frame, int w, int h, const Theme& theme) {
                     nextY);
     }
     frame.centeredText(std::min(h - 2, y0 + static_cast<int>(offers.size()) * (ph + 1) + 1),
-                       "Arrows or 1-3, then ENTER", {theme.dim, -1});
+                       "Arrows or 1-3, then ENTER", {theme.dim, theme.bg});
     frame.centeredText(h - 1, "Run score: " + std::to_string(game_->score()) +
                                   "  Lives: " + std::to_string(game_->lives()),
-                       {theme.text, -1});
+                       {theme.text, theme.bg});
 }
 
 void App::drawGameOver(FrameBuffer& frame, int w, int h, const Theme& theme) {
@@ -731,7 +731,7 @@ void App::drawGameOver(FrameBuffer& frame, int w, int h, const Theme& theme) {
     drawCenterPanel(frame, w, h, theme, pw, ph);
     int px = std::max(0, (w - pw) / 2);
     int py = std::max(0, (h - ph) / 2);
-    frame.centeredText(py + 1, "THE DARK KEEPS THIS RUN", {theme.danger, -1});
+    frame.centeredText(py + 1, "THE DARK KEEPS THIS RUN", {theme.danger, theme.bg});
     if (!game_) return;
     const RunStats& s = game_->runStats();
     std::vector<std::pair<std::string, std::string>> rows{
@@ -746,18 +746,18 @@ void App::drawGameOver(FrameBuffer& frame, int w, int h, const Theme& theme) {
     };
     int cy = py + 3;
     for (const auto& [k, v] : rows) {
-        frame.text(px + 5, cy, k, {theme.dim, -1});
-        frame.text(px + pw - 5 - displayWidth(v), cy, v, {theme.text, -1});
+        frame.text(px + 5, cy, k, {theme.dim, theme.bg});
+        frame.text(px + pw - 5 - displayWidth(v), cy, v, {theme.text, theme.bg});
         ++cy;
     }
-    frame.centeredText(cy + 1, "Score saved to local high scores.", {theme.dim, -1});
+    frame.centeredText(cy + 1, "Score saved to local high scores.", {theme.dim, theme.bg});
     std::vector<std::string> items{"Replay Same Seed (instant)", "New Random Run", "Main Menu"};
     drawMenuList(frame, px + 6, cy + 3, items, gameOverSel_, theme);
-    frame.centeredText(py + ph - 2, "Press ENTER", {theme.accent, -1});
+    frame.centeredText(py + ph - 2, "Press ENTER", {theme.accent, theme.bg});
 }
 
 void App::drawSettings(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "SETTINGS", {theme.accent, -1});
+    frame.centeredText(1, "SETTINGS", {theme.accent, theme.bg});
     static const std::vector<std::string> labels{
         "Difficulty",      "Player name",     "Dash key",        "Decoy key",
         "Wall key",        "Pause key",       "Theme",           "Wall style",
@@ -770,7 +770,7 @@ void App::drawSettings(FrameBuffer& frame, int w, int h, const Theme& theme) {
     for (std::size_t i = 0; i < labels.size(); ++i) {
         bool selected = static_cast<int>(i) == settingsSel_;
         CellStyle style = selected ? CellStyle{theme.panel, theme.accent}
-                                   : CellStyle{theme.text, -1};
+                                   : CellStyle{theme.text, theme.bg};
         if (selected) frame.fillRect(px, y0 + static_cast<int>(i), pw, 1, {theme.text, theme.accent});
         frame.text(px + 2, y0 + static_cast<int>(i), (selected ? "> " : "  ") + labels[i], style);
         std::string value = settingsRowValue(static_cast<int>(i));
@@ -780,20 +780,20 @@ void App::drawSettings(FrameBuffer& frame, int w, int h, const Theme& theme) {
         }
     }
     frame.centeredText(y0 + static_cast<int>(labels.size()) + 2,
-                       "Left/Right change values. Enter edits names and keys.", {theme.dim, -1});
+                       "Left/Right change values. Enter edits names and keys.", {theme.dim, theme.bg});
     frame.centeredText(h - 2, "Saved automatically to settings.txt",
-                       {theme.dim, -1});
+                       {theme.dim, theme.bg});
 }
 
 void App::drawHighScores(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "HIGH SCORES", {theme.accent, -1});
+    frame.centeredText(1, "HIGH SCORES", {theme.accent, theme.bg});
     if (scores_.empty()) {
-        frame.centeredText(h / 2, "No scores yet. Your first run awaits.", {theme.text, -1});
+        frame.centeredText(h / 2, "No scores yet. Your first run awaits.", {theme.text, theme.bg});
     } else {
         int pw = 56;
         int px = (w - pw) / 2;
         int y = 4;
-        frame.text(px, y, " #   Name            Score     Level   Shards", {theme.dim, -1});
+        frame.text(px, y, " #   Name            Score     Level   Shards", {theme.dim, theme.bg});
         ++y;
         int rank = 1;
         for (const HighScore& s : scores_) {
@@ -801,19 +801,19 @@ void App::drawHighScores(FrameBuffer& frame, int w, int h, const Theme& theme) {
             if (name.size() > 16) name.resize(16);
             std::ostringstream line;
             line << rank << ".  " << name;
-            frame.text(px + 2, y, line.str(), {rank == 1 ? theme.accent : theme.text, -1});
-            frame.text(px + 22, y, std::to_string(s.score), {theme.text, -1});
-            frame.text(px + 34, y, std::to_string(s.level), {theme.text, -1});
-            frame.text(px + 42, y, std::to_string(s.shards), {theme.text, -1});
+            frame.text(px + 2, y, line.str(), {rank == 1 ? theme.accent : theme.text, theme.bg});
+            frame.text(px + 22, y, std::to_string(s.score), {theme.text, theme.bg});
+            frame.text(px + 34, y, std::to_string(s.level), {theme.text, theme.bg});
+            frame.text(px + 42, y, std::to_string(s.shards), {theme.text, theme.bg});
             ++y;
             ++rank;
         }
     }
-    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, -1});
+    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, theme.bg});
 }
 
 void App::drawAchievements(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "ACHIEVEMENTS", {theme.accent, -1});
+    frame.centeredText(1, "ACHIEVEMENTS", {theme.accent, theme.bg});
     // Rebuild definitions locally (kept in sync with app.cpp).
     struct Def {
         const char* id;
@@ -842,7 +842,7 @@ void App::drawAchievements(FrameBuffer& frame, int w, int h, const Theme& theme)
     for (const auto& d : defs) {
         bool has = progress_.achievements.contains(d.id);
         if (has) ++unlocked;
-        CellStyle style = has ? CellStyle{theme.accent, -1} : CellStyle{theme.dim, -1};
+        CellStyle style = has ? CellStyle{theme.accent, theme.bg} : CellStyle{theme.dim, theme.bg};
         frame.text(px, y, has ? "[x] " : "[ ] ", style);
         frame.text(px + 4, y, std::string(d.name) + " - " + d.desc, style);
         ++y;
@@ -850,12 +850,12 @@ void App::drawAchievements(FrameBuffer& frame, int w, int h, const Theme& theme)
     frame.centeredText(y + 1, std::to_string(unlocked) + " / " + std::to_string(defs.size()) +
                                   " unlocked   Lifetime shards: " +
                                   std::to_string(progress_.lifetimeShards),
-                       {theme.text, -1});
-    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, -1});
+                       {theme.text, theme.bg});
+    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, theme.bg});
 }
 
 void App::drawBestiary(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "BESTIARY", {theme.accent, -1});
+    frame.centeredText(1, "BESTIARY", {theme.accent, theme.bg});
     std::vector<EnemyKind> kinds{EnemyKind::Hunter, EnemyKind::Ambusher, EnemyKind::Stalker,
                                  EnemyKind::Warden, EnemyKind::Phantom, EnemyKind::Mimic,
                                  EnemyKind::Crawler, EnemyKind::Twin, EnemyKind::Boss};
@@ -865,27 +865,27 @@ void App::drawBestiary(FrameBuffer& frame, int w, int h, const Theme& theme) {
     int y = 3;
     for (EnemyKind kind : kinds) {
         bool seen = progress_.seenEnemies.contains(enemyName(kind));
-        CellStyle style = seen ? CellStyle{theme.text, -1} : CellStyle{theme.dim, -1};
+        CellStyle style = seen ? CellStyle{theme.text, theme.bg} : CellStyle{theme.dim, theme.bg};
         std::string head = seen ? (std::string(1, enemyGlyph(kind)) + " " + enemyName(kind))
                                 : "? Unknown hunter";
-        frame.text(px, y, head, {seen ? theme.danger : theme.dim, -1});
+        frame.text(px, y, head, {seen ? theme.danger : theme.dim, theme.bg});
         ++y;
         int nextY = y;
         if (seen) {
             drawWrapped(frame, px + 4, y, pw - 4, enemyDescription(kind), style, nextY);
             y = nextY;
-            drawWrapped(frame, px + 4, y, pw - 4, "Tip: " + enemyTip(kind), {theme.dim, -1}, nextY);
+            drawWrapped(frame, px + 4, y, pw - 4, "Tip: " + enemyTip(kind), {theme.dim, theme.bg}, nextY);
             y = nextY;
         }
         ++y;
         if (y > h - 5) break;
     }
     frame.centeredText(h - 2, "Hunters are revealed here once encountered. ENTER / ESC to return",
-                       {theme.dim, -1});
+                       {theme.dim, theme.bg});
 }
 
 void App::drawHowToPlay(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "HOW TO PLAY", {theme.accent, -1});
+    frame.centeredText(1, "HOW TO PLAY", {theme.accent, theme.bg});
     int pw = 70;
     if (pw > w - 6) pw = w - 6;
     int px = (w - pw) / 2;
@@ -895,24 +895,24 @@ void App::drawHowToPlay(FrameBuffer& frame, int w, int h, const Theme& theme) {
         drawWrapped(frame, px, y, pw, text, style, nextY);
         y = nextY + 1;
     };
-    para("You are @. Collect every light shard (.) to clear the level, then choose 1 of 3 upgrades and descend into a harder maze. There is no final level - survive as deep as you can. Flares (*) frighten hunters: touch them while frightened to banish them for combo points (200, 400, 800, 1600).", {theme.text, -1});
-    para("Controls: WASD or arrow keys move (turns are buffered - tap a direction early and you will turn at the next junction). Dash: " + settings_.dashKey + " (Space). Decoy: " + settings_.decoyKey + " (E). Temporary wall behind you: " + settings_.wallKey + " (F). Pause: " + settings_.pauseKey + " or Esc. Quit to menu: Q.", {theme.text, -1});
-    para("Pickups: D shield (blocks one catch), > speed burst, I freeze all hunters, G shard magnet, R map reveal, L extra life, ? story notes. Bonus treasure ($) appears for a few seconds - grab it fast. Beware traps (^) and Crawler slime (~): both slow you down. Use wrap tunnels at the maze edges and portal pairs (O) wisely.", {theme.text, -1});
-    para("The heartbeat meter rises as the nearest hunter closes in. During BLACKOUT events your light shrinks. LOCKDOWN seals parts of the maze for a while. SHIFTING WALLS rearrange the maze - stay alert. GOLD RUSH doubles shard value and triples treasure.", {theme.text, -1});
-    para("Each hunter fights differently - open the Bestiary after you meet them. The Boss (B) appears every 5th level: lure its charge into a wall to stun it, or burn a flare, then banish it three times.", {theme.text, -1});
-    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, -1});
+    para("You are @. Collect every light shard (.) to clear the level, then choose 1 of 3 upgrades and descend into a harder maze. There is no final level - survive as deep as you can. Flares (*) frighten hunters: touch them while frightened to banish them for combo points (200, 400, 800, 1600).", {theme.text, theme.bg});
+    para("Controls: WASD or arrow keys move (turns are buffered - tap a direction early and you will turn at the next junction). Dash: " + settings_.dashKey + " (Space). Decoy: " + settings_.decoyKey + " (E). Temporary wall behind you: " + settings_.wallKey + " (F). Pause: " + settings_.pauseKey + " or Esc. Quit to menu: Q.", {theme.text, theme.bg});
+    para("Pickups: D shield (blocks one catch), > speed burst, I freeze all hunters, G shard magnet, R map reveal, L extra life, ? story notes. Bonus treasure ($) appears for a few seconds - grab it fast. Beware traps (^) and Crawler slime (~): both slow you down. Use wrap tunnels at the maze edges and portal pairs (O) wisely.", {theme.text, theme.bg});
+    para("The heartbeat meter rises as the nearest hunter closes in. During BLACKOUT events your light shrinks. LOCKDOWN seals parts of the maze for a while. SHIFTING WALLS rearrange the maze - stay alert. GOLD RUSH doubles shard value and triples treasure.", {theme.text, theme.bg});
+    para("Each hunter fights differently - open the Bestiary after you meet them. The Boss (B) appears every 5th level: lure its charge into a wall to stun it, or burn a flare, then banish it three times.", {theme.text, theme.bg});
+    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, theme.bg});
 }
 
 void App::drawAbout(FrameBuffer& frame, int w, int h, const Theme& theme) {
     (void)w;
-    frame.centeredText(2, "MAZERUNNER", {theme.accent, -1});
-    frame.centeredText(4, "Version " + std::string(MAZERUNNER_VERSION), {theme.text, -1});
-    frame.centeredText(5, "An endless terminal maze thriller.", {theme.text, -1});
-    frame.centeredText(7, "Copyright (C) 2023 Muhammad Fiaz", {theme.text, -1});
-    frame.centeredText(8, "Author: Muhammad Fiaz", {theme.text, -1});
-    frame.centeredText(9, "License: GPL-3.0-only (see LICENSE)", {theme.dim, -1});
-    frame.centeredText(11, "Collect every shard, banish the hunters, go deeper.", {theme.text, -1});
-    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, -1});
+    frame.centeredText(2, "MAZERUNNER", {theme.accent, theme.bg});
+    frame.centeredText(4, "Version " + std::string(MAZERUNNER_VERSION), {theme.text, theme.bg});
+    frame.centeredText(5, "A terminal-based 2D retro-style arcade macro game.", {theme.text, theme.bg});
+    frame.centeredText(7, "Copyright (C) 2023 Muhammad Fiaz", {theme.text, theme.bg});
+    frame.centeredText(8, "Author: Muhammad Fiaz", {theme.text, theme.bg});
+    frame.centeredText(9, "License: GPL-3.0-only (see LICENSE)", {theme.dim, theme.bg});
+    frame.centeredText(11, "Collect every shard, banish the hunters, go deeper.", {theme.text, theme.bg});
+    frame.centeredText(h - 2, "ENTER / ESC to return", {theme.dim, theme.bg});
 }
 
 void App::drawTextEntry(FrameBuffer& frame, int w, int h, const Theme& theme) {
@@ -921,15 +921,15 @@ void App::drawTextEntry(FrameBuffer& frame, int w, int h, const Theme& theme) {
     drawCenterPanel(frame, w, h, theme, pw, ph);
     int py = std::max(0, (h - ph) / 2);
     if (textPurpose_ == TextPurpose::Seed) {
-        frame.centeredText(py + 1, "ENTER SEED", {theme.accent, -1});
-        frame.centeredText(py + 2, "Same seed, same maze. Blank = random.", {theme.dim, -1});
+        frame.centeredText(py + 1, "ENTER SEED", {theme.accent, theme.bg});
+        frame.centeredText(py + 2, "Same seed, same maze. Blank = random.", {theme.dim, theme.bg});
     } else {
-        frame.centeredText(py + 1, "PLAYER NAME", {theme.accent, -1});
-        frame.centeredText(py + 2, "Shown in the high scores.", {theme.dim, -1});
+        frame.centeredText(py + 1, "PLAYER NAME", {theme.accent, theme.bg});
+        frame.centeredText(py + 2, "Shown in the high scores.", {theme.dim, theme.bg});
     }
     std::string shown = textInput_ + "_";
-    frame.centeredText(py + 4, shown, {theme.text, -1});
-    frame.centeredText(py + 6, "ENTER confirm   ESC cancel", {theme.dim, -1});
+    frame.centeredText(py + 4, shown, {theme.text, theme.bg});
+    frame.centeredText(py + 6, "ENTER confirm   ESC cancel", {theme.dim, theme.bg});
 }
 
 void App::drawNote(FrameBuffer& frame, int w, int h, const Theme& theme) {
@@ -939,10 +939,10 @@ void App::drawNote(FrameBuffer& frame, int w, int h, const Theme& theme) {
     drawCenterPanel(frame, w, h, theme, pw, ph);
     int px = std::max(0, (w - pw) / 2);
     int py = std::max(0, (h - ph) / 2);
-    frame.centeredText(py + 1, "STORY NOTE", {theme.accent, -1});
+    frame.centeredText(py + 1, "STORY NOTE", {theme.accent, theme.bg});
     int nextY = py + 3;
-    drawWrapped(frame, px + 6, py + 3, pw - 12, *game_->pendingNote(), {theme.text, -1}, nextY);
-    frame.centeredText(py + ph - 2, "Press ENTER to continue", {theme.accent, -1});
+    drawWrapped(frame, px + 6, py + 3, pw - 12, *game_->pendingNote(), {theme.text, theme.bg}, nextY);
+    frame.centeredText(py + ph - 2, "Press ENTER to continue", {theme.accent, theme.bg});
 }
 
 void App::drawConfirm(FrameBuffer& frame, int w, int h, const Theme& theme) {
@@ -951,9 +951,9 @@ void App::drawConfirm(FrameBuffer& frame, int w, int h, const Theme& theme) {
     drawCenterPanel(frame, w, h, theme, pw, ph);
     int px = std::max(0, (w - pw) / 2);
     int py = std::max(0, (h - ph) / 2);
-    frame.centeredText(py + 1, "ARE YOU SURE?", {theme.accent, -1});
+    frame.centeredText(py + 1, "ARE YOU SURE?", {theme.accent, theme.bg});
     int nextY = py + 2;
-    drawWrapped(frame, px + 6, py + 2, pw - 12, confirmText_, {theme.text, -1}, nextY);
+    drawWrapped(frame, px + 6, py + 2, pw - 12, confirmText_, {theme.text, theme.bg}, nextY);
     std::vector<std::string> items{"Yes", "No"};
     drawMenuList(frame, px + 6, py + 5, items, confirmSel_, theme);
 }

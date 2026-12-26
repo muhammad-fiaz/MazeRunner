@@ -37,6 +37,9 @@ struct Theme {
     int text = 252;
     int dim = 244;
     int panel = 238;
+    int bg = 233;
+    int panelBg = 236;
+    int hudBg = 234;
     int portal = 141;
     int trap = 196;
     int slime = 78;

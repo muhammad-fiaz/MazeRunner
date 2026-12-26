@@ -22,6 +22,9 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         t.text = 7;
         t.dim = 8;
         t.panel = 8;
+        t.bg = -1;
+        t.panelBg = -1;
+        t.hudBg = -1;
         t.portal = 7;
         t.trap = 7;
         t.slime = 8;
@@ -47,23 +50,26 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         t.wall = 63;
         t.wallAlt = 61;
         t.floor = 238;
-        t.player = 45;
-        t.shard = 51;
+        t.player = 51;
+        t.shard = 87;
         t.flare = 159;
         t.treasure = 220;
         t.danger = 197;
-        t.frightened = 33;
+        t.frightened = 39;
         t.returning = 244;
         t.accent = 141;
-        t.text = 189;
+        t.text = 195;
         t.dim = 110;
-        t.panel = 236;
+        t.panel = 61;
+        t.bg = 17;
+        t.panelBg = 54;
+        t.hudBg = 18;
         t.portal = 201;
         t.trap = 197;
-        t.slime = 78;
-        t.barrier = 63;
+        t.slime = 84;
+        t.barrier = 99;
         t.enemyHunter = 197;
-        t.enemyAmbusher = 141;
+        t.enemyAmbusher = 213;
         t.enemyStalker = 105;
         t.enemyWarden = 214;
         t.enemyPhantom = 207;
@@ -73,12 +79,50 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         t.enemyBoss = 160;
         t.itemShield = 45;
         t.itemSpeed = 48;
-        t.itemFreeze = 45;
-        t.itemMagnet = 207;
+        t.itemFreeze = 51;
+        t.itemMagnet = 213;
         t.itemMap = 81;
         t.itemLife = 197;
+        return t;
     }
-    return t; // Ember defaults
+    // Ember (default): warm retro arcade palette.
+    t.wall = 130;
+    t.wallAlt = 94;
+    t.floor = 240;
+    t.player = 255;
+    t.shard = 229;
+    t.flare = 220;
+    t.treasure = 220;
+    t.danger = 196;
+    t.frightened = 39;
+    t.returning = 245;
+    t.accent = 214;
+    t.text = 255;
+    t.dim = 180;
+    t.panel = 166;
+    t.bg = 52;
+    t.panelBg = 58;
+    t.hudBg = 236;
+    t.portal = 141;
+    t.trap = 196;
+    t.slime = 112;
+    t.barrier = 208;
+    t.enemyHunter = 196;
+    t.enemyAmbusher = 201;
+    t.enemyStalker = 141;
+    t.enemyWarden = 214;
+    t.enemyPhantom = 111;
+    t.enemyMimic = 220;
+    t.enemyCrawler = 118;
+    t.enemyTwin = 177;
+    t.enemyBoss = 160;
+    t.itemShield = 45;
+    t.itemSpeed = 118;
+    t.itemFreeze = 51;
+    t.itemMagnet = 213;
+    t.itemMap = 117;
+    t.itemLife = 203;
+    return t;
 }
 
 FrameBuffer::FrameBuffer(int width, int height) { resize(width, height); }
@@ -142,7 +186,7 @@ void FrameBuffer::centeredText(int y, std::string_view str, CellStyle style) {
 
 void FrameBuffer::box(int x, int y, int w, int h, const Theme& theme, bool unicode) {
     if (w < 2 || h < 2) return;
-    CellStyle style{theme.accent, -1};
+    CellStyle style{theme.accent, theme.panelBg};
     std::string tl = unicode ? "┌" : "+";
     std::string tr = unicode ? "┐" : "+";
     std::string bl = unicode ? "└" : "+";
