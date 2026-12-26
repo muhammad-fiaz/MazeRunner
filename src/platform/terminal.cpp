@@ -41,11 +41,17 @@ public:
             error = "cannot query console output mode";
             return false;
         }
+        outCpOrig_ = GetConsoleOutputCP();
+        inCpOrig_ = GetConsoleCP();
+        SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
         // Raw-ish input: no echo/line editing, keys arrive as records.
         DWORD inMode = inOrig_;
         inMode &= ~(ENABLE_ECHO_INPUT | ENABLE_LINE_INPUT | ENABLE_PROCESSED_INPUT);
         inMode |= ENABLE_WINDOW_INPUT;
         if (!SetConsoleMode(in_, inMode)) {
+            SetConsoleOutputCP(outCpOrig_);
+            SetConsoleCP(inCpOrig_);
             error = "cannot set raw console input mode";
             return false;
         }
@@ -53,6 +59,8 @@ public:
                         DISABLE_NEWLINE_AUTO_RETURN;
         if (!SetConsoleMode(out_, outMode)) {
             SetConsoleMode(in_, inOrig_);
+            SetConsoleOutputCP(outCpOrig_);
+            SetConsoleCP(inCpOrig_);
             error = "cannot enable VT processing";
             return false;
         }
@@ -115,8 +123,7 @@ public:
     void write(std::string_view text) override {
         if (text.empty()) return;
         DWORD written = 0;
-        WriteConsoleA(out_, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
-        std::fflush(stdout);
+        WriteFile(out_, text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
     }
 
     void bell() override { write("\a"); }
@@ -127,6 +134,8 @@ private:
         write("\033[?25h\033[?1049l\033[0m");
         SetConsoleMode(in_, inOrig_);
         SetConsoleMode(out_, outOrig_);
+        SetConsoleOutputCP(outCpOrig_);
+        SetConsoleCP(inCpOrig_);
         active_ = false;
     }
 
@@ -134,6 +143,8 @@ private:
     HANDLE out_ = INVALID_HANDLE_VALUE;
     DWORD inOrig_ = 0;
     DWORD outOrig_ = 0;
+    UINT inCpOrig_ = 0;
+    UINT outCpOrig_ = 0;
     bool active_ = false;
     std::deque<KeyEvent> queued_;
 };
