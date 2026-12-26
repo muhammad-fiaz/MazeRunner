@@ -179,7 +179,7 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
                            std::to_string(game_->shardsRemaining());
         std::string line = title + "  " + info;
         int titleX = std::max(0, (w - displayWidth(line)) / 2);
-        frame.text(titleX, std::max(0, originY - 1), title, {theme.accent, theme.bg});
+        frame.text(titleX, std::max(0, originY - 1), title, {theme.accent, theme.bg, true, false});
         frame.text(titleX + displayWidth(title) + 2, std::max(0, originY - 1), info, {theme.text, theme.bg});
         std::string ev = levelEventName(game_->event());
         if (game_->event() != LevelEvent::None) {
@@ -757,7 +757,7 @@ void App::drawGameOver(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawSettings(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "SETTINGS", {theme.accent, theme.bg});
+    frame.centeredText(1, "SETTINGS", {theme.accent, theme.bg, true, false});
     static const std::vector<std::string> labels{
         "Difficulty",      "Player name",     "Dash key",        "Decoy key",
         "Wall key",        "Pause key",       "Theme",           "Wall style",
@@ -786,7 +786,7 @@ void App::drawSettings(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawHighScores(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "HIGH SCORES", {theme.accent, theme.bg});
+    frame.centeredText(1, "HIGH SCORES", {theme.accent, theme.bg, true, false});
     if (scores_.empty()) {
         frame.centeredText(h / 2, "No scores yet. Your first run awaits.", {theme.text, theme.bg});
     } else {
@@ -813,7 +813,7 @@ void App::drawHighScores(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawAchievements(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "ACHIEVEMENTS", {theme.accent, theme.bg});
+    frame.centeredText(1, "ACHIEVEMENTS", {theme.accent, theme.bg, true, false});
     // Rebuild definitions locally (kept in sync with app.cpp).
     struct Def {
         const char* id;
@@ -855,7 +855,7 @@ void App::drawAchievements(FrameBuffer& frame, int w, int h, const Theme& theme)
 }
 
 void App::drawBestiary(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "BESTIARY", {theme.accent, theme.bg});
+    frame.centeredText(1, "BESTIARY", {theme.accent, theme.bg, true, false});
     std::vector<EnemyKind> kinds{EnemyKind::Hunter, EnemyKind::Ambusher, EnemyKind::Stalker,
                                  EnemyKind::Warden, EnemyKind::Phantom, EnemyKind::Mimic,
                                  EnemyKind::Crawler, EnemyKind::Twin, EnemyKind::Boss};
@@ -885,7 +885,7 @@ void App::drawBestiary(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawHowToPlay(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(1, "HOW TO PLAY", {theme.accent, theme.bg});
+    frame.centeredText(1, "HOW TO PLAY", {theme.accent, theme.bg, true, false});
     int pw = 70;
     if (pw > w - 6) pw = w - 6;
     int px = (w - pw) / 2;
@@ -905,7 +905,7 @@ void App::drawHowToPlay(FrameBuffer& frame, int w, int h, const Theme& theme) {
 
 void App::drawAbout(FrameBuffer& frame, int w, int h, const Theme& theme) {
     (void)w;
-    frame.centeredText(2, "MAZERUNNER", {theme.accent, theme.bg});
+    frame.centeredText(2, "MAZERUNNER", {theme.accent, theme.bg, true, false});
     frame.centeredText(4, "Version " + std::string(MAZERUNNER_VERSION), {theme.text, theme.bg});
     frame.centeredText(5, "A terminal-based 2D retro-style arcade macro game.", {theme.text, theme.bg});
     frame.centeredText(7, "Copyright (C) 2023 Muhammad Fiaz", {theme.text, theme.bg});

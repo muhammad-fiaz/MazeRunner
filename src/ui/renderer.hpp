@@ -13,6 +13,8 @@ namespace mr {
 struct CellStyle {
     int fg = -1; // xterm-256 palette index, -1 = terminal default
     int bg = -1;
+    bool bold = false;
+    bool dim = false;
     bool operator==(const CellStyle&) const = default;
 };
 

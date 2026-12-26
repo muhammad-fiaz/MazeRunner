@@ -47,65 +47,65 @@ Theme themeFor(ThemeKind kind, bool useColor) {
         return t;
     }
     if (kind == ThemeKind::Spectre) {
-        t.wall = 63;
-        t.wallAlt = 61;
-        t.floor = 238;
-        t.player = 51;
-        t.shard = 87;
+        t.wall = 69;
+        t.wallAlt = 63;
+        t.floor = 245;
+        t.player = 231;
+        t.shard = 123;
         t.flare = 159;
         t.treasure = 220;
         t.danger = 197;
-        t.frightened = 39;
-        t.returning = 244;
+        t.frightened = 51;
+        t.returning = 245;
         t.accent = 141;
-        t.text = 195;
-        t.dim = 110;
-        t.panel = 61;
-        t.bg = 17;
-        t.panelBg = 54;
-        t.hudBg = 18;
+        t.text = 231;
+        t.dim = 250;
+        t.panel = 141;
+        t.bg = 16;
+        t.panelBg = 233;
+        t.hudBg = 232;
         t.portal = 201;
         t.trap = 197;
-        t.slime = 84;
-        t.barrier = 99;
+        t.slime = 120;
+        t.barrier = 135;
         t.enemyHunter = 197;
         t.enemyAmbusher = 213;
-        t.enemyStalker = 105;
+        t.enemyStalker = 147;
         t.enemyWarden = 214;
         t.enemyPhantom = 207;
         t.enemyMimic = 220;
-        t.enemyCrawler = 82;
-        t.enemyTwin = 171;
+        t.enemyCrawler = 118;
+        t.enemyTwin = 177;
         t.enemyBoss = 160;
-        t.itemShield = 45;
-        t.itemSpeed = 48;
-        t.itemFreeze = 51;
+        t.itemShield = 51;
+        t.itemSpeed = 84;
+        t.itemFreeze = 123;
         t.itemMagnet = 213;
-        t.itemMap = 81;
-        t.itemLife = 197;
+        t.itemMap = 117;
+        t.itemLife = 203;
         return t;
     }
-    // Ember (default): warm retro arcade palette.
-    t.wall = 130;
-    t.wallAlt = 94;
-    t.floor = 240;
-    t.player = 255;
+    // Ember (default): warm retro arcade palette on black.
+    t.wall = 208;
+    t.wallAlt = 166;
+    t.floor = 245;
+    t.player = 231;
     t.shard = 229;
     t.flare = 220;
     t.treasure = 220;
     t.danger = 196;
-    t.frightened = 39;
+    t.frightened = 45;
     t.returning = 245;
     t.accent = 214;
-    t.text = 255;
-    t.dim = 180;
-    t.panel = 166;
-    t.bg = 52;
-    t.panelBg = 58;
-    t.hudBg = 236;
+    t.text = 231;
+    t.dim = 250;
+    t.panel = 214;
+    t.bg = 16;
+    t.panelBg = 233;
+    t.hudBg = 232;
     t.portal = 141;
     t.trap = 196;
-    t.slime = 112;
+    t.slime = 118;
     t.barrier = 208;
     t.enemyHunter = 196;
     t.enemyAmbusher = 201;
@@ -116,9 +116,9 @@ Theme themeFor(ThemeKind kind, bool useColor) {
     t.enemyCrawler = 118;
     t.enemyTwin = 177;
     t.enemyBoss = 160;
-    t.itemShield = 45;
+    t.itemShield = 51;
     t.itemSpeed = 118;
-    t.itemFreeze = 51;
+    t.itemFreeze = 87;
     t.itemMagnet = 213;
     t.itemMap = 117;
     t.itemLife = 203;
@@ -244,10 +244,10 @@ std::string wallGlyph(bool up, bool down, bool left, bool right, WallStyle style
 }
 
 namespace {
-std::string styleSequence(const CellStyle& style, bool firstInRun, bool similarly) {
-    (void)firstInRun;
-    (void)similarly;
+std::string styleSequence(const CellStyle& style) {
     std::string out = "\033[0m";
+    if (style.bold) out += "\033[1m";
+    if (style.dim) out += "\033[2m";
     if (style.fg >= 0) out += "\033[38;5;" + std::to_string(style.fg) + "m";
     if (style.bg >= 0) out += "\033[48;5;" + std::to_string(style.bg) + "m";
     return out;
@@ -287,7 +287,7 @@ void Renderer::render(const FrameBuffer& frame) {
                 const FrameCell& c2 = frame.cells()[i2];
                 if (c2 == prev_[i2]) break;
                 if (!(c2.style == currentStyle)) {
-                    out += styleSequence(c2.style, false, false);
+                    out += styleSequence(c2.style);
                     currentStyle = c2.style;
                 }
                 out += c2.glyph;
