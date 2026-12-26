@@ -452,20 +452,23 @@ void App::drawGame(FrameBuffer& frame, int w, int h, const Theme& theme) {
 
     // Level intro overlay.
     if (game_->phase() == GamePhase::Intro) {
-        int pw = 46;
+        int pw = std::min(60, w - 4);
         int ph = 8;
-        int px = (w - pw) / 2;
-        int py = (h - ph) / 2;
+        int px = std::max(0, (w - pw) / 2);
+        int py = std::max(0, (h - ph) / 2);
         frame.fillRect(px, py, pw, ph, {theme.text, theme.panel});
         frame.box(px, py, pw, ph, theme, settings_.unicode);
         frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()), {theme.accent, -1});
         frame.centeredText(py + 2, levelEventName(game_->event()), {theme.danger, -1});
-        frame.centeredText(py + 3, "Collect every shard (.). Grab flares (*) to banish hunters.",
-                           {theme.text, -1});
-        frame.centeredText(py + 4, "Watch for new hunters entering the maze...",
-                           {theme.dim, -1});
-        frame.text(px + 2, py + 6, "Shards left: " + std::to_string(game_->shardsRemaining()),
-                   {theme.shard, -1});
+        int lineY = py + 3;
+        int nextY = lineY;
+        drawWrapped(frame, px + 2, lineY, pw - 4,
+                    "Collect every shard (.). Grab flares (*) to banish hunters.", {theme.text, -1},
+                    nextY);
+        drawWrapped(frame, px + 2, nextY, pw - 4, "Watch for new hunters entering the maze...",
+                    {theme.dim, -1}, nextY);
+        std::string shardLine = "Shards left: " + std::to_string(game_->shardsRemaining());
+        frame.text(px + 2, std::min(py + ph - 2, nextY), shardLine, {theme.shard, -1});
     }
 }
 
@@ -601,8 +604,10 @@ void App::drawMinimap(FrameBuffer& frame, int x, int y, int w, int h, const Them
 
 void App::drawCenterPanel(FrameBuffer& frame, int w, int h, const Theme& theme, int panelW,
                           int panelH) {
-    int px = (w - panelW) / 2;
-    int py = (h - panelH) / 2;
+    panelW = std::max(20, std::min(panelW, w - 2));
+    panelH = std::max(6, std::min(panelH, h - 2));
+    int px = std::max(0, (w - panelW) / 2);
+    int py = std::max(0, (h - panelH) / 2);
     frame.fillRect(px, py, panelW, panelH, {theme.text, theme.panel});
     frame.box(px, py, panelW, panelH, theme, settings_.unicode);
 }
@@ -650,11 +655,11 @@ void App::drawMainMenu(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawPaused(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    int pw = 34;
-    int ph = 10;
+    int pw = std::min(34, w - 4);
+    int ph = std::min(10, h - 2);
     drawCenterPanel(frame, w, h, theme, pw, ph);
-    int px = (w - pw) / 2;
-    int py = (h - ph) / 2;
+    int px = std::max(0, (w - pw) / 2);
+    int py = std::max(0, (h - ph) / 2);
     frame.centeredText(py + 1, "PAUSED", {theme.accent, -1});
     std::vector<std::string> items{"Resume", "Settings", "Restart Run", "Quit to Menu"};
     drawMenuList(frame, px + 4, py + 3, items, pauseSel_, theme);
@@ -662,11 +667,11 @@ void App::drawPaused(FrameBuffer& frame, int w, int h, const Theme& theme) {
 
 void App::drawLevelComplete(FrameBuffer& frame, int w, int h, const Theme& theme) {
     if (!game_) return;
-    int pw = 52;
-    int ph = 16;
+    int pw = std::min(56, w - 4);
+    int ph = std::min(16, h - 2);
     drawCenterPanel(frame, w, h, theme, pw, ph);
-    int px = (w - pw) / 2;
-    int py = (h - ph) / 2;
+    int px = std::max(0, (w - pw) / 2);
+    int py = std::max(0, (h - ph) / 2);
     frame.centeredText(py + 1, "LEVEL " + std::to_string(game_->level()) + " COMPLETE",
                        {theme.accent, -1});
     const LevelStats& s = game_->levelStats();
@@ -681,24 +686,26 @@ void App::drawLevelComplete(FrameBuffer& frame, int w, int h, const Theme& theme
     };
     int cy = py + 3;
     for (const auto& [k, v] : rows) {
+        if (cy >= py + ph - 2) break;
         frame.text(px + 4, cy, k, {theme.dim, -1});
-        frame.text(px + pw - 4 - displayWidth(v), cy, v, {theme.text, -1});
+        int vx = px + pw - 4 - displayWidth(v);
+        frame.text(std::max(px + 4, vx), cy, v, {theme.text, -1});
         ++cy;
     }
     frame.centeredText(py + ph - 2, "Press ENTER to choose an upgrade", {theme.accent, -1});
 }
 
 void App::drawUpgrade(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    frame.centeredText(2, "LEVEL CLEAR - CHOOSE 1 UPGRADE", {theme.accent, -1});
-    frame.centeredText(3, "Deeper mazes grow harder. Pick wisely.", {theme.dim, -1});
+    frame.centeredText(1, "LEVEL CLEAR - CHOOSE 1 UPGRADE", {theme.accent, -1});
+    frame.centeredText(2, "Deeper mazes grow harder. Pick wisely.", {theme.dim, -1});
     if (!game_) return;
     auto offers = game_->upgradeOffers();
-    int pw = 56;
-    int ph = 6;
-    int y0 = 6;
+    int pw = std::min(60, w - 4);
+    int ph = 5;
+    int y0 = 4;
     for (std::size_t i = 0; i < offers.size(); ++i) {
         int y = y0 + static_cast<int>(i) * (ph + 1);
-        int px = (w - pw) / 2;
+        int px = std::max(0, (w - pw) / 2);
         bool selected = static_cast<int>(i) == upgradeSel_;
         CellStyle bg{theme.text, selected ? theme.accent : theme.panel};
         frame.fillRect(px, y, pw, ph, bg);
@@ -711,19 +718,19 @@ void App::drawUpgrade(FrameBuffer& frame, int w, int h, const Theme& theme) {
                     {selected ? theme.panel : theme.text, selected ? theme.accent : theme.panel},
                     nextY);
     }
-    frame.centeredText(y0 + static_cast<int>(offers.size()) * (ph + 1) + 1,
+    frame.centeredText(std::min(h - 2, y0 + static_cast<int>(offers.size()) * (ph + 1) + 1),
                        "Arrows or 1-3, then ENTER", {theme.dim, -1});
-    frame.centeredText(h - 2, "Run score: " + std::to_string(game_->score()) +
+    frame.centeredText(h - 1, "Run score: " + std::to_string(game_->score()) +
                                   "  Lives: " + std::to_string(game_->lives()),
                        {theme.text, -1});
 }
 
 void App::drawGameOver(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    int pw = 54;
-    int ph = 18;
+    int pw = std::min(58, w - 4);
+    int ph = std::min(20, h - 2);
     drawCenterPanel(frame, w, h, theme, pw, ph);
-    int px = (w - pw) / 2;
-    int py = (h - ph) / 2;
+    int px = std::max(0, (w - pw) / 2);
+    int py = std::max(0, (h - ph) / 2);
     frame.centeredText(py + 1, "THE DARK KEEPS THIS RUN", {theme.danger, -1});
     if (!game_) return;
     const RunStats& s = game_->runStats();
@@ -909,10 +916,10 @@ void App::drawAbout(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawTextEntry(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    int pw = 52;
+    int pw = std::min(56, w - 4);
     int ph = 8;
     drawCenterPanel(frame, w, h, theme, pw, ph);
-    int py = (h - ph) / 2;
+    int py = std::max(0, (h - ph) / 2);
     if (textPurpose_ == TextPurpose::Seed) {
         frame.centeredText(py + 1, "ENTER SEED", {theme.accent, -1});
         frame.centeredText(py + 2, "Same seed, same maze. Blank = random.", {theme.dim, -1});
@@ -927,11 +934,11 @@ void App::drawTextEntry(FrameBuffer& frame, int w, int h, const Theme& theme) {
 
 void App::drawNote(FrameBuffer& frame, int w, int h, const Theme& theme) {
     if (!game_ || !game_->pendingNote()) return;
-    int pw = 58;
-    int ph = 10;
+    int pw = std::min(62, w - 4);
+    int ph = std::min(12, h - 2);
     drawCenterPanel(frame, w, h, theme, pw, ph);
-    int px = (w - pw) / 2;
-    int py = (h - ph) / 2;
+    int px = std::max(0, (w - pw) / 2);
+    int py = std::max(0, (h - ph) / 2);
     frame.centeredText(py + 1, "STORY NOTE", {theme.accent, -1});
     int nextY = py + 3;
     drawWrapped(frame, px + 6, py + 3, pw - 12, *game_->pendingNote(), {theme.text, -1}, nextY);
@@ -939,11 +946,11 @@ void App::drawNote(FrameBuffer& frame, int w, int h, const Theme& theme) {
 }
 
 void App::drawConfirm(FrameBuffer& frame, int w, int h, const Theme& theme) {
-    int pw = 56;
-    int ph = 9;
+    int pw = std::min(60, w - 4);
+    int ph = std::min(10, h - 2);
     drawCenterPanel(frame, w, h, theme, pw, ph);
-    int px = (w - pw) / 2;
-    int py = (h - ph) / 2;
+    int px = std::max(0, (w - pw) / 2);
+    int py = std::max(0, (h - ph) / 2);
     frame.centeredText(py + 1, "ARE YOU SURE?", {theme.accent, -1});
     int nextY = py + 2;
     drawWrapped(frame, px + 6, py + 2, pw - 12, confirmText_, {theme.text, -1}, nextY);

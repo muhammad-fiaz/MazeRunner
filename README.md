@@ -1,6 +1,6 @@
 # MazeRunner
 
-MazeRunner is a fully terminal-based 2D thriller arcade maze game written in standard C++23. You play as `@`, a runner trapped in an endless, shifting dark. Collect every light shard, outwit the hunters, grab the right moment to strike back, then descend into a harder maze. There is no final level: the run ends only when your lives run out.
+MazeRunner is a modern, fully terminal-based 2D thriller arcade macro game written in standard C++23. You play as `@`, a runner trapped in an endless, shifting dark. Collect every light shard, outwit the hunters, grab the right moment to strike back, then descend into a harder maze. There is no final level: the run ends only when your lives run out.
 
 Repository: https://github.com/muhammad-fiaz/MazeRunner
 
@@ -23,7 +23,7 @@ Repository: https://github.com/muhammad-fiaz/MazeRunner
 - Level events: blackout, lockdown, shifting walls, and gold rush.
 - Responsive terminal UI: compact/normal/wide layouts, camera scrolling, minimap when space allows, resize pause under 60x20.
 - Double-buffered diff rendering for flicker-free frames (target 30 FPS).
-- Colour themes, no-colour mode, ASCII fallback for Unicode, and full terminal restore on exit/errors/Ctrl+C.
+- Modern terminal colour themes (256-colour ANSI/VT), no-colour mode, ASCII fallback for Unicode, and full terminal restore on exit/errors/Ctrl+C.
 - Local save data: autosave between levels, high scores, settings, achievements, bestiary progress, and daily seeded runs.
 
 ## Requirements

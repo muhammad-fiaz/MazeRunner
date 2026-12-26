@@ -38,8 +38,8 @@ TEST("maze sizes scale and cap") {
     mazeSizeForLevel(1, w1, h1);
     mazeSizeForLevel(1000, wBig, hBig);
     CHECK(w1 < wBig);
-    CHECK(wBig <= 41);
-    CHECK(hBig <= 27);
+    CHECK(wBig <= 101);
+    CHECK(hBig <= 49);
     CHECK(wBig % 2 == 1);
     CHECK(hBig % 2 == 1);
 }

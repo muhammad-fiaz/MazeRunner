@@ -142,7 +142,10 @@ Maze buildMaze(std::uint64_t seed, int level) {
 
     std::vector<Vec2i> denCells;
     for (int y = denTop.y; y < denTop.y + 3; ++y) {
-        for (int x = denTop.x; x < denTop.x + 3; ++x) denCells.push_back({x, y});
+        for (int x = denTop.x; x < denTop.x + 3; ++x) {
+            Vec2i p{x, y};
+            if (distanceAt(dist, m, p) >= 6 && manhattan(p, m.playerSpawn) >= 6) denCells.push_back(p);
+        }
     }
     std::vector<Vec2i> farCells;
     for (int y = 0; y < m.height; ++y) {
@@ -159,6 +162,23 @@ Maze buildMaze(std::uint64_t seed, int level) {
         for (Vec2i q : m.enemySpawns) dup = dup || (q == p);
         if (!dup) m.enemySpawns.push_back(p);
     }
+    // Ensure we have enough spawns and none are too close to the player.
+    std::vector<Vec2i> safe;
+    for (Vec2i p : m.enemySpawns) {
+        if (distanceAt(dist, m, p) >= 6 && manhattan(p, m.playerSpawn) >= 6) safe.push_back(p);
+    }
+    for (Vec2i p : farCells) {
+        if (safe.size() >= 12) break;
+        bool dup = false;
+        for (Vec2i q : safe) dup = dup || (q == p);
+        if (!dup && distanceAt(dist, m, p) >= 6 && manhattan(p, m.playerSpawn) >= 6) safe.push_back(p);
+    }
+    if (safe.empty()) {
+        Vec2i f = farthest(6);
+        if (manhattan(f, m.playerSpawn) < 6) f = {m.width - 2, m.height - 2};
+        safe.push_back(f);
+    }
+    m.enemySpawns = std::move(safe);
 
     auto allFloors = [&]() {
         std::vector<Vec2i> floors;
@@ -290,11 +310,11 @@ Maze buildMaze(std::uint64_t seed, int level) {
 } // namespace
 
 void mazeSizeForLevel(int level, int& width, int& height) {
-    int grow = std::clamp(level - 1, 0, 20);
-    width = 21 + (grow / 2) * 2;
-    height = 17 + (grow / 3) * 2;
-    if (width > 41) width = 41;
-    if (height > 27) height = 27;
+    int grow = std::clamp(level - 1, 0, 40);
+    width = 31 + grow * 2;
+    height = 19 + grow;
+    if (width > 101) width = 101;
+    if (height > 49) height = 49;
     if (width % 2 == 0) width -= 1;
     if (height % 2 == 0) height -= 1;
 }
